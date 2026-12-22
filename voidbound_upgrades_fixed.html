@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voidbound — Realm Clicker RPG</title>
+<style>
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#17243a;--line:#263854;--text:#eaf1ff;--muted:#9aacc8;--gold:#f4c96b;--cyan:#70d8ed;--purple:#b59aff;--green:#79dda7;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243e 0,#090d18 55%);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 4vw;border-bottom:1px solid var(--line);background:#0b1220dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-size:23px;font-weight:900;letter-spacing:3px;color:#dbe9ff}.brand span{color:var(--gold)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#17243a;border:1px solid #304461;padding:7px 11px;border-radius:10px;color:var(--muted);font-size:13px}.pill b{color:var(--text);margin-left:5px}
+main{max-width:1450px;margin:auto;padding:22px 3vw 60px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr) 270px;gap:16px;align-items:start}
+.panel{background:linear-gradient(160deg,#152239f2,#101827f2);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 14px 40px #0003}.side{display:grid;gap:10px}.navbtn{width:100%;text-align:left;background:#111d30;color:#c6d5ed;border:1px solid transparent;padding:12px;border-radius:10px;cursor:pointer;font-weight:700}.navbtn.active,.navbtn:hover{background:#233651;border-color:#4c6b92;color:#fff}.navbtn small{display:block;color:#8499b8;font-weight:400;margin-top:2px}
+h1,h2,h3,p{margin-top:0}h1{font-size:27px;margin-bottom:5px}h2{font-size:19px;margin-bottom:12px}h3{font-size:15px;margin-bottom:8px;color:#dbe8ff}.muted{color:var(--muted)}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.green{color:var(--green)}
+button{font:inherit}.btn{background:linear-gradient(135deg,#31527b,#223956);border:1px solid #55759b;color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:750;transition:.15s}.btn:hover{filter:brightness(1.16);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.btn.goldbtn{background:linear-gradient(135deg,#96702c,#62491e);border-color:#c69d4d}.btn.purplebtn{background:linear-gradient(135deg,#6548a3,#3c2e68);border-color:#9e83dd}.btn.greenbtn{background:linear-gradient(135deg,#26764f,#174d39);border-color:#5cb98a}.btn.redbtn{background:linear-gradient(135deg,#883c4b,#522632);border-color:#b86a7a}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.card{background:#0d1727;border:1px solid #263a57;border-radius:12px;padding:12px}.card p{margin:5px 0;color:var(--muted);font-size:13px}.bar{height:10px;background:#26364e;border-radius:20px;overflow:hidden;margin:7px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#63b9e9,#9b8aff);width:0%;border-radius:20px;transition:width .2s}.bar.hp>i{background:linear-gradient(90deg,#e46e77,#f5b36b)}.bar.goldbar>i{background:linear-gradient(90deg,#c58d36,#f2d078)}
+#view{min-height:580px}.hero{padding:22px;background:radial-gradient(circle at 50% 20%,#344b70,#17243a 60%,#101827);border:1px solid #3c5578;border-radius:16px;text-align:center;margin:14px 0}.enemy{font-size:74px;filter:drop-shadow(0 8px 12px #0007);margin:5px}.enemyname{font-weight:900;font-size:20px}.bigattack{font-size:17px;padding:14px 24px;min-width:180px}.skillline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.skillmeter{flex:1;min-width:130px}.small{font-size:12px;color:var(--muted)}.item{display:flex;align-items:center;gap:10px}.itemicon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#283f60,#111c30);border:1px solid #506889;flex-shrink:0}.tag{font-size:11px;border-radius:20px;padding:3px 7px;background:#263750;color:#d6e4fa;display:inline-block}.rarity{font-weight:850}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #344863;border-radius:12px}.hidden{display:none!important}.upgrade-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #243650}.upgrade-row:last-child{border:0}.upgrade-row .desc{font-size:12px;color:var(--muted)}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1d2e49;border:1px solid #5b789e;padding:11px 18px;border-radius:12px;box-shadow:0 10px 30px #0008;z-index:20;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.skillbtn{white-space:nowrap}.section{display:none}.section.active{display:block}
+@media(max-width:1050px){.layout{grid-template-columns:180px minmax(0,1fr)}.rightcol{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.rightcol .panel{min-width:0}}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(3,minmax(0,1fr))}.navbtn{text-align:center;padding:9px 5px;font-size:12px}.navbtn small{display:none}.rightcol{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}#view{min-height:0}}
+
+/* Voidbound expansion: gear, maze tiles, progression and combat effects */
+.gear-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.maze-wrap{margin-top:14px;background:#08111e;border:1px solid #355174;border-radius:14px;padding:12px;overflow:auto}.maze-grid{display:grid;grid-template-columns:repeat(15, minmax(18px,1fr));gap:2px;min-width:310px;max-width:560px;margin:0 auto;aspect-ratio:1}.maze-cell{display:grid;place-items:center;border-radius:3px;aspect-ratio:1;font-size:clamp(10px,2vw,18px);background:#13243a;color:#dcecff}.maze-cell.wall{background:#31445f;box-shadow:inset 0 0 0 1px #405a7c}.maze-cell.floor{background:#0d1a2a}.maze-cell.start{background:#153c35}.maze-cell.exit{background:#4d3b16;color:#ffe08b}.maze-cell.player{background:#245e9d;box-shadow:0 0 12px #70d8ed;font-weight:900}.maze-help{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0;font-size:12px;color:#a9bfdc}.maze-key{border:1px solid #526a89;border-radius:5px;padding:2px 6px;background:#1b2b42;color:white}.gear-slot{padding:14px;background:#0c1727;border:1px solid #2c4260;border-radius:12px}.gear-slot .itemicon{margin-bottom:8px}.tree-card{border:1px solid #3b4f70;background:linear-gradient(145deg,#16253c,#0d1727);border-radius:12px;padding:12px}.combat-pop{animation:combatPop .22s ease}.glow-pulse{animation:glowPulse 1.6s ease-in-out infinite}@keyframes combatPop{0%{transform:scale(1)}50%{transform:scale(1.035);filter:brightness(1.35)}100%{transform:scale(1)}}@keyframes glowPulse{0%,100%{box-shadow:0 0 0 #70d8ed00}50%{box-shadow:0 0 18px #70d8ed55}}@media(max-width:500px){.gear-grid{grid-template-columns:1fr}.maze-grid{min-width:280px}}
+
+/* Rare loot reveal animations */
+.loot-overlay{position:fixed;inset:0;background:rgba(3,7,18,.82);backdrop-filter:blur(7px);z-index:100;display:grid;place-items:center;padding:18px;animation:lootFade .22s ease}
+.loot-card{width:min(440px,96vw);text-align:center;padding:28px 22px;border-radius:20px;background:linear-gradient(160deg,#1b2a43,#0b1220);border:2px solid var(--loot-color,#65b9ef);box-shadow:0 0 30px color-mix(in srgb,var(--loot-color,#65b9ef) 40%,transparent),inset 0 0 28px #ffffff08;animation:lootReveal .7s cubic-bezier(.2,1.4,.4,1)}
+.loot-icon{font-size:72px;display:block;animation:lootSpin 1.1s ease-out;filter:drop-shadow(0 0 16px var(--loot-color,#65b9ef))}.loot-title{font-size:25px;font-weight:900;margin:10px 0;color:var(--loot-color,#65b9ef)}.loot-chance{margin:15px 0;padding:10px;border-radius:10px;background:#ffffff0b;border:1px solid #ffffff18}.loot-card .btn{margin-top:10px}
+@keyframes lootFade{from{opacity:0}to{opacity:1}}@keyframes lootReveal{0%{transform:scale(.45) rotate(-8deg);opacity:0}65%{transform:scale(1.08) rotate(2deg)}100%{transform:scale(1);opacity:1}}@keyframes lootSpin{0%{transform:rotate(-180deg) scale(.3)}75%{transform:rotate(18deg) scale(1.2)}100%{transform:rotate(0) scale(1)}}
+</style>
+</head>
+<body>
+<header><div class="brand">VOID<span>BOUND</span></div><div class="stats">
+ <div class="pill">🪙 Coins <b id="coins">0</b></div><div class="pill">🟣 Tokens <b id="tokensTop">0</b></div><div class="pill">⭐ Prestige <b id="prestigeTop">0 / 5</b></div><div class="pill">⚔ Stage <b id="stageTop">1</b></div>
+</div></header>
+<main><div class="layout">
+ <nav class="side panel">
+  <button class="navbtn active" data-tab="battle">⚔ Battle<small>Defeat enemies and bosses</small></button>
+  <button class="navbtn" data-tab="inventory">🎒 Inventory<small>Equip and fuse relics</small></button>
+  <button class="navbtn" data-tab="gear">🛡 Gear<small>Weapons, armor & builds</small></button>
+  <button class="navbtn" data-tab="upgrades">⬆ Upgrades<small>Spend coins</small></button>
+  <button class="navbtn" data-tab="prestige">✨ Prestige<small>Permanent power</small></button>
+  <button class="navbtn" data-tab="tokens">🟣 Token Shop<small>Permanent upgrades</small></button>
+  <button class="navbtn" data-tab="maze">🧩 Maze<small>10-minute cooldown</small></button>
+  <button class="navbtn" data-tab="raids">🐉 Raids<small>60-second delay</small></button>
+  <button class="navbtn" data-tab="quests">📜 Quests<small>Earn coins and tokens</small></button>
+ </nav>
+ <section class="panel" id="view">
+  <div class="section active" id="battle" style="display:block">
+   <div class="row"><div><h1 id="stageName">Meadow</h1><div class="muted" id="stageSub">Stage 1 · The first frontier</div></div><span class="tag" id="stageCap">Stage cap: 10</span></div>
+   <div class="hero">
+    <div class="small" id="enemyType">Wandering enemy</div><div class="enemy" id="enemyIcon">🐺</div><div class="enemyname" id="enemyName">Meadow Wolf</div>
+    <div class="muted" id="enemyHpText">100 / 100 HP</div><div class="bar hp"><i id="enemyHpBar"></i></div>
+    <div class="row"><span class="small" id="killCount">Kills this stage: 0 / 10</span><span class="small" id="bossLabel">Boss appears at 10 kills</span></div>
+    <button class="btn goldbtn bigattack" id="attackBtn">⚔ Attack</button>
+    <p class="small" style="margin:10px 0 0">Click to attack · Your auto-clicker attacks on its own</p>
+   </div>
+   <div class="card">
+    <div class="row"><div><b>Character skill</b><div class="small">Choose a character and activate their special ability.</div></div><select id="characterSelect" class="btn" style="padding:7px"></select></div>
+    <div class="skillline" style="margin-top:12px"><button class="btn purplebtn skillbtn" id="skillBtn">Use skill</button><div class="skillmeter"><div class="row"><b id="skillName">Ranger · Coin Surge</b><span class="small" id="skillTimer">Ready</span></div><div class="bar"><i id="skillBar"></i></div><div class="small" id="skillDesc"></div></div></div>
+   </div>
+   <div class="grid3" style="margin-top:12px">
+    <div class="card"><div class="small">Damage / click</div><h2 id="damageStat">1</h2></div><div class="card"><div class="small">Critical chance</div><h2 id="critStat">5%</h2></div><div class="card"><div class="small">Coin reward / kill</div><h2 id="coinStat">1</h2></div>
+   </div>
+   <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="stagePrevBtn" disabled>◀ Previous Stage</button><span class="tag" id="stageNavLabel">Stage 1</span><button class="btn" id="stageNextBtn" disabled>Next Stage ▶</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="advanceBtn" disabled>Unlock next stage</button><span class="small" id="advanceHint">Defeat the stage boss to advance.</span></div>
+  </div>
+  <div class="section" id="inventory"><div class="row"><div><h1>Relic Inventory</h1><p class="muted">Equip relics to gain powerful stat bonuses. Higher rarities roll multiple stats.</p></div><span class="tag" id="itemCount">0 items</span></div><div id="inventoryList"></div></div><div class="section" id="gear"><h1>Armory & Loadout</h1><p class="muted">Equip a weapon and armor piece. Gear grants distinct stat boosts and scales with realm progress.</p><div class="gear-grid"><div class="gear-slot"><div class="small">Equipped weapon</div><div id="weaponSlot"></div></div><div class="gear-slot"><div class="small">Equipped armor</div><div id="armorSlot"></div></div></div><h2>Gear collection</h2><div id="gearInventory"></div><h2 style="margin-top:18px">💎 Gem socketing</h2><p class="small">Gems are obtained only from raids (25%), mazes (75%), and enemies after Stage 4 (15%). Socket up to 3 gems into each armor piece to gain bonuses.</p><div id="gemSocketPanel"></div><h2 style="margin-top:18px">Gem pouch</h2><div id="gemInventory"></div></div>
+  <div class="section" id="upgrades"><h1>Base Upgrades</h1><p class="muted">Spend coins on upgrades for the current run. These reset when you prestige.</p><div id="normalUpgrades"></div><h2 style="margin-top:18px">Upgrade tree</h2><p class="small">Branch upgrades improve combat, fortune, and idle earnings. These reset at prestige.</p><div id="upgradeTree" class="grid2"></div></div>
+  <div class="section" id="prestige" style="display:none"><h1>Prestige Altar</h1><p class="muted">Reach the final unlocked stage and defeat its boss to prestige. Prestige resets your items and coin upgrades, but preserves tokens and token-shop upgrades.</p><div class="card"><div class="row"><div><div class="small">Current prestige</div><h2 id="prestigeCount">0 / 5</h2></div><div><div class="small">Prestige points available</div><h2 class="gold" id="ppCount">0</h2></div></div><div class="bar goldbar"><i id="prestigeBar"></i></div><p id="prestigeRequirement">Defeat the final boss to unlock prestige.</p><button class="btn purplebtn" id="prestigeBtn">Ascend to Prestige I</button></div><h2 style="margin-top:18px">Permanent prestige upgrades</h2><p class="small">Spend prestige points. These upgrades survive every prestige. Upgrade cards remain listed even when you cannot yet afford them.</p><div class="card" style="margin-bottom:10px"><b>Available Prestige Points: <span id="prestigePointsInline">0</span></b></div><div id="prestigeUpgrades" style="display:block;visibility:visible;min-height:120px"></div></div>
+  <div class="section" id="tokens" style="display:none"><h1>Token Shop</h1><p class="muted">These upgrades stay unlocked and powered up after prestige. Tokens are earned from achievements and milestones.</p><div class="card"><div class="small">Your token balance</div><h2 class="gold" id="tokenBalance">0</h2></div><div class="card" style="margin:10px 0"><b>Available Tokens: <span id="tokenBalanceInline">0</span></b><p class="small" style="margin-bottom:0">Earn tokens from boss victories, quests, raids, and maze completion. Upgrade prices and affordability update automatically.</p></div><div id="tokenUpgrades" style="display:block;visibility:visible;min-height:120px"></div></div>
+  <div class="section" id="maze"><h1>Ancient Maze — Five Labyrinths</h1><p class="muted">Navigate a real maze with WASD or the arrow keys. Find the exit on each of five unique maps before the timer expires. No on-screen direction buttons.</p><div class="card"><div class="row"><div><div class="small">Maze status</div><h2 id="mazeStatus">Ready</h2></div><div><div class="small">Cooldown</div><h2 id="mazeTimer">Ready</h2></div></div><p>Clear all five labyrinths in one run to earn coins, tokens, and a Rare-or-better relic. Movement: <span class="maze-key">W</span><span class="maze-key">A</span><span class="maze-key">S</span><span class="maze-key">D</span> or <span class="maze-key">↑</span><span class="maze-key">←</span><span class="maze-key">↓</span><span class="maze-key">→</span>.</p><button class="btn greenbtn" id="mazeBtn">Enter maze</button><div id="mazeChallenge" class="hidden" style="margin-top:14px"><div class="row"><h3 id="mazeMapName">Labyrinth 1: Mossy Halls</h3><span class="tag" id="mazeMapCount">Map 1 / 5</span></div><div class="row"><span class="small" id="mazeClock">Time remaining: 180s</span><span class="small" id="mazeProgress">Find the golden exit.</span></div><div class="maze-wrap"><div id="mazeGrid" class="maze-grid" role="application" aria-label="Keyboard controlled maze"></div></div><div class="maze-help"><span>🧍 You</span><span>🟨 Exit</span><span>🟩 Start</span><span>🧱 Wall</span></div><p class="small" style="text-align:center;margin-bottom:0">Click the maze area once if keyboard input isn't focused, then use WASD / arrow keys.</p></div></div></div>
+  <div class="section" id="raids"><h1>Raid Portal</h1><p class="muted">Challenge a powerful raid boss for a large coin and token payout.</p><div class="card"><div class="enemy" style="font-size:55px">🐲</div><h2>Ancient Rift Dragon</h2><p>Raid boss · 3 phases · Rewards scale with your stage.</p><div class="row"><div><div class="small">Raid status</div><b id="raidStatus">Portal stable</b></div><div><div class="small">Next raid</div><b id="raidTimer">Ready</b></div></div><button class="btn redbtn" id="raidBtn">Start raid</button><div id="raidFight" class="hidden" style="margin-top:12px"><div class="row"><b id="raidPhase">Phase 1 / 3</b><span id="raidHpText" class="small"></span></div><div class="bar hp"><i id="raidHpBar"></i></div><button class="btn" id="raidHit">Strike the dragon</button></div></div></div>
+  <div class="section" id="quests"><h1>Quests & Milestones</h1><p class="muted">Complete goals to earn tokens and coins. Rewards are one-time.</p><div id="questList"></div></div>
+ </section>
+ <aside class="side rightcol">
+  <div class="panel"><h2>Run Overview</h2><div class="row"><span class="muted">Enemies defeated</span><b id="killsTotal">0</b></div><div class="row"><span class="muted">Bosses defeated</span><b id="bossTotal">0</b></div><div class="row"><span class="muted">Relics found</span><b id="relicTotal">0</b></div><div class="row"><span class="muted">Raids cleared</span><b id="raidTotal">0</b></div></div>
+  <div class="panel"><h2>Equipped relics</h2><div id="equippedList" class="small muted">No relics equipped yet.</div></div>
+  <div class="panel"><h2>Permanent bonuses</h2><div id="permanentSummary" class="small"></div></div>
+  <div class="panel"><h2>How to play</h2><p class="small">Defeat enemies, collect coins and relics, upgrade your build, and beat each stage boss. Every prestige unlocks five more stages, up to 35 total.</p><button class="btn" id="saveBtn" style="width:100%">Save game</button><button class="btn" id="exportBtn" style="width:100%;margin-top:8px">Export backup</button><button class="btn" id="importBtn" style="width:100%;margin-top:8px">Import backup</button><input id="importFile" type="file" accept="application/json" class="hidden"><button class="btn redbtn" id="resetBtn" style="width:100%;margin-top:8px">Reset save</button></div>
+ </aside>
+</div></main><div class="toast" id="toast"></div><div id="lootRevealRoot"></div>
+<script>
+const $=id=>document.getElementById(id);
+const stageNames=["Meadow","Dark Forest","Frozen Peaks","Sunken Ruins","Volcanic Rift","Crystal Caves","Sky Citadel","Haunted Marsh","Clockwork City","Void Throne","Ashen Wastes","Bloodmoon Keep","Titan's Grave","Stormbreak Coast","Obsidian Cathedral","Starfall Expanse","Dreadroot Wilds","Frostfire Bastion","Eternal Library","Abyssal Gate","Radiant Frontier","Wyrmspire","Cursed Kingdom","Celestial Forge","The Last Horizon","Shattered Dimension","Eclipse Sanctuary","Godsfall Summit","Infinite Archive","Primordial Sea","Astral Dominion","Nightmare Crown","The Forgotten End","Eternity's Edge","The First Void"];
+const rarityNames=["Common","Uncommon","Rare","Epic","Legendary","Mythic","Divine","Celestial","Astral","Ethereal","Ancient","Primal","Abyssal","Eternal","Transcendent","Empyrean","Omniscient","Paragon","Infinite","Cosmic","Cataclysmic","Singularity","Godforged","Voidborn","Timeless","Absolute","Origin","Unreal","Unbound","Primordial"];
+const rarityMult=[1,1.12,1.28,1.5,1.8,2.2,2.8,3.6,4.6,5.8,7.2,9,11,14,18,23,29,37,47,60,76,97,124,158,202,258,330,420,540,700];
+const rarityColors=["#a9b5c6","#78d49c","#65b9ef","#b18aff","#f1c56b","#f17bba","#75e6dc","#f5f0ff","#83aaff","#b7a5ff","#d9a36e","#e5e5a3","#a78bfa","#77f0c4","#e8a7ff","#ffcf82","#9de6ff","#ffd2a0","#b9b9ff","#8be7f2","#ff8e8e","#d0a2ff","#ffe08a","#b5a2ff","#c7f4ff","#ffdfaa","#a3ffcc","#ffa8d7","#d4c1ff","#ffffff"];
+const rarityEmoji=["⚪","🟢","🔵","🟣","🟡","💗","💠","🌟","☄️","✨","🏺","🦴","🕳️","♾️","🌌","👑","👁️","🏆","∞","🌠","💥","🌀","⚒️","🌑","⌛","🔱","🌱","🪄","🪐","🌈"];
+const statLabels={damage:"Damage",luck:"Luck",crit:"Crit chance",critDmg:"Crit damage",coins:"Coin gain",cooldown:"Click cooldown"};
+const characterInfo={
+ Ranger:{skill:"Coin Surge",desc:"Earn 3× coins for 15 seconds.",duration:15,boost:"coins",passive:"Extra projectile"},
+ Knight:{skill:"Iron Might",desc:"Deal 3× damage for 20 seconds.",duration:20,boost:"damage",passive:"Bonus max health"},
+ Mage:{skill:"Fortune Pulse",desc:"Gain 3× luck for 15 seconds.",duration:15,boost:"luck",passive:"Faster cooldowns"},
+ Rogue:{skill:"Lethal Focus",desc:"Gain 3× crit damage for 15 seconds.",duration:15,boost:"critDmg",passive:"Higher crit chance"}
+};
+const normalDefs=[
+ {id:"damage",name:"Sharpened Edge",desc:"+25% click damage per level",base:35,scale:1.65,apply:()=>state.normal.damage*.25},
+ {id:"luck",name:"Fortune Charm",desc:"+8% item luck per level",base:50,scale:1.7,apply:()=>state.normal.luck*.08},
+ {id:"crit",name:"Critical Eye",desc:"+2% critical chance per level",base:65,scale:1.75,apply:()=>state.normal.crit*.02},
+ {id:"critDmg",name:"Critical Force",desc:"+20% critical damage per level",base:70,scale:1.8,apply:()=>state.normal.critDmg*.2},
+ {id:"cooldown",name:"Quick Hands",desc:"Reduce click cooldown by 4% per level",base:80,scale:1.85,apply:()=>state.normal.cooldown*.04}
+];
+const prestigeDefs=[
+ {id:"damage",name:"Void Strength",desc:"+15% permanent damage per level",max:50,rate:1},
+ {id:"luck",name:"Fated Fortune",desc:"+10% permanent luck per level",max:50,rate:1},
+ {id:"crit",name:"Perfect Aim",desc:"+1% permanent crit chance per level",max:25,rate:2},
+ {id:"critDmg",name:"Ruinous Criticals",desc:"+25% permanent crit damage per level",max:50,rate:1},
+ {id:"cooldown",name:"Time Fracture",desc:"Reduce click cooldown by 3% per level",max:30,rate:2}
+];
+const tokenDefs=[
+ {id:"damage",name:"Permanent Edge",desc:"+10% damage per level, survives prestige",base:15,scale:1.8},
+ {id:"luck",name:"Fortune Engine",desc:"+5% luck per level, survives prestige",base:20,scale:1.85},
+ {id:"coins",name:"Golden Touch",desc:"+10% coins per level, survives prestige",base:18,scale:1.8},
+ {id:"autoclick",name:"Auto Clicker",desc:"Automatically attacks once per second per level",base:30,scale:2.0,max:20}
+];
+const state={
+ coins:0,tokens:0,stage:1,unlockedStage:1,prestige:0,prestigePoints:0,normal:{damage:0,luck:0,crit:0,critDmg:0,cooldown:0},
+ prestigeUp:{damage:0,luck:0,crit:0,critDmg:0,cooldown:0},tokenUp:{damage:0,luck:0,coins:0,autoclick:0},
+ kills:0,bosses:0,stageKills:0,bossReady:false,bossDefeated:false,enemyHp:100,enemyMax:100,enemyName:"Meadow Wolf",items:[],equipped:[],character:"Ranger",skillUntil:0,skillReadyAt:0,
+ mazeReadyAt:0,maze:null,raidReadyAt:0,raid:null,raids:0,quests:{},lastAttack:0,lastSave:Date.now(),saveVersion:3,gear:[],gems:[],socketGemCatalog:{},equippedGear:{weapon:null,armor:null},tree:{combat:0,fortune:0,idle:0}
+};
+let lastTick=Date.now(),toastTimer;
+function maxStage(){return 10+state.prestige*5}
+function stageData(n){let i=n-1;let realmNames=["Verdant Realm","Umbral Realm","Frostbound Realm","Sunken Realm","Infernal Realm","Crystal Realm","Celestial Realm"];return {name:stageNames[i],realm:realmNames[Math.min(realmNames.length-1,Math.floor(i/5))],health:Math.pow(1.55,i),coins:Math.floor(10*Math.pow(2.2,i)),drop:Math.min(.75,.16+i*.018)}}
+function fmt(n){if(!Number.isFinite(n))return"∞";if(n>=1e9)return(n/1e9).toFixed(2)+"B";if(n>=1e6)return(n/1e6).toFixed(2)+"M";if(n>=1e4)return(n/1e3).toFixed(1)+"K";return Math.floor(n).toLocaleString()}
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2300)}
+function save(){state.lastSave=Date.now();state.saveVersion=3;try{localStorage.setItem("voidbound_save_v3",JSON.stringify(state));localStorage.setItem("voidbound_original_v2",JSON.stringify(state));toast("Game saved safely in this browser.")}catch(e){toast("Save failed: browser storage may be full.")}}
+function load(){try{let s=JSON.parse(localStorage.getItem("voidbound_save_v3")||localStorage.getItem("voidbound_original_v2"));if(s){let savedAt=Number(s.lastSave)||Date.now();Object.assign(state,s);state.unlockedStage=Math.max(Number(s.unlockedStage)||1,Number(s.stage)||1);state.normal={...{damage:0,luck:0,crit:0,critDmg:0,cooldown:0},...s.normal};state.prestigeUp={...{damage:0,luck:0,crit:0,critDmg:0,cooldown:0},...s.prestigeUp};state.tokenUp={...{damage:0,luck:0,coins:0,autoclick:0},...s.tokenUp};state.items=s.items||[];state.equipped=s.equipped||[];state.quests=s.quests||{};state.gear=s.gear||[];state.gems=s.gems||[];state.socketGemCatalog=s.socketGemCatalog||{};state.gear.forEach(g=>{if(g.slot==='armor')g.gemSockets=Array.isArray(g.gemSockets)?g.gemSockets:[]});state.equippedGear={weapon:null,armor:null,...s.equippedGear};state.tree={combat:0,fortune:0,idle:0,...s.tree};let offline=Math.min(8*3600,Math.max(0,(Date.now()-savedAt)/1000));if(offline>60&&state.tokenUp.autoclick>0){let gain=Math.floor(offline*state.tokenUp.autoclick*Math.max(1,stats().dmg)*.12*(1+state.tree.idle*.2)*stageData(state.stage).coins*stats().coin);if(gain>0){state.coins+=gain;setTimeout(()=>toast(`Welcome back! Offline earnings: +${fmt(gain)} coins (${Math.floor(offline/60)} minutes).`),500)}}}}catch(e){console.warn("Save data could not be loaded",e)}}
+function equippedBonus(key){return state.items.filter(x=>state.equipped.includes(x.id)).reduce((a,x)=>a+(x.stats[key]||0),0)}
+function skillMult(key){return Date.now()<state.skillUntil&&characterInfo[state.character].boost===key?3:1}
+function stats(){
+ let itemD=equippedBonus("damage"),itemL=equippedBonus("luck"),itemC=equippedBonus("crit"),itemCD=equippedBonus("critDmg"),itemCoin=equippedBonus("coins"),itemCool=equippedBonus("cooldown");let weapon=state.gear.find(g=>g.id===state.equippedGear.weapon),armor=state.gear.find(g=>g.id===state.equippedGear.armor);let gemBonus={damage:0,crit:0,critDmg:0,coins:0,luck:0};(armor?.gemSockets||[]).forEach(id=>{let gm=state.socketGemCatalog?.[id];if(gm)Object.entries(gm.stats||{}).forEach(([k,v])=>gemBonus[k]=(gemBonus[k]||0)+v)});let gearD=(weapon?.stats.damage||0)+(armor?.stats.damage||0)+gemBonus.damage,gearC=(weapon?.stats.crit||0)+(armor?.stats.crit||0)+gemBonus.crit,gearCoin=(weapon?.stats.coins||0)+(armor?.stats.coins||0)+gemBonus.coins;
+ let dmg=(1+state.normal.damage*.25)*(1+state.prestigeUp.damage*.15)*(1+state.tokenUp.damage*.1)*(1+itemD)*(1+gearD)*(1+state.tree.combat*.12)*skillMult("damage");
+ let luck=(1+state.normal.luck*.08)*(1+state.prestigeUp.luck*.1)*(1+state.tokenUp.luck*.05)*(1+itemL+gemBonus.luck)*(1+state.tree.fortune*.1)*skillMult("luck");
+ let crit=Math.min(.85,.05+state.normal.crit*.02+state.prestigeUp.crit*.01+itemC+gearC);
+ let critD=(1+state.normal.critDmg*.2)*(1+state.prestigeUp.critDmg*.25)*(1+itemCD+gemBonus.critDmg)*skillMult("critDmg");
+ let coin=(1+state.tokenUp.coins*.1)*(1+itemCoin)*(1+gearCoin)*(1+state.tree.fortune*.08)*skillMult("coins");
+ let cd=Math.max(.12,.65*Math.pow(.96,state.normal.cooldown)*Math.pow(.97,state.prestigeUp.cooldown)*(1-itemCool*.35));
+ return {dmg,luck,crit,critD,coin,cd};
+}
+function randomRarity(min=0){
+ let s=stats(),available=Math.min(29,Math.floor((state.stage-1)*.85)+state.prestige*2);
+ let weights=[],total=0;
+ for(let i=0;i<=available;i++){let w=Math.pow(.56,i)/(1+i*.1);if(i<min)w=0;w*=Math.max(.12,1+s.luck*.22);weights.push(w);total+=w}
+ let r=Math.random()*total;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return i}return available;
+}
+function makeItem(min=0){
+ let r=randomRarity(min),count=r<3?1:r<8?2:r<16?2:3,keys=["damage","luck","crit","critDmg","coins","cooldown"],chosen=[];
+ while(chosen.length<count){let k=keys[Math.floor(Math.random()*keys.length)];if(!chosen.includes(k))chosen.push(k)}
+ let statsObj={};chosen.forEach((k,j)=>{let v=(.025+r*.012)*(j===0?1.25:1);if(k==="crit")v=Math.min(.16,v*.4);if(k==="cooldown")v=Math.min(.22,v*.3);statsObj[k]=+v.toFixed(3)});
+ return {id:Date.now()+Math.random(),rarity:r,stars:0,stats:statsObj,equipped:false};
+}
+function statText(o){return Object.entries(o).map(([k,v])=>`${statLabels[k]} +${k==="crit"||k==="cooldown"?(v*100).toFixed(1)+"%":(v*100).toFixed(0)+"%"}`).join(" · ")}
+const gearNames={weapon:["Moonsteel Blade","Rift Cleaver","Starpiercer","Voidfang","Dawnforged Saber"],armor:["Aegis of Echoes","Warden Plate","Astral Mantle","Dragonhide Vest","Eclipse Guard"]};
+function makeGear(slot,minR=0){let rarity=randomRarity(minR),power=(1+rarity*.18)*(1+state.stage*.035),statsObj=slot==="weapon"?{damage:+(.08*power).toFixed(3),crit:+(.008*power).toFixed(3)}:{damage:+(.035*power).toFixed(3),coins:+(.04*power).toFixed(3)};return{id:Date.now()+Math.random(),slot,rarity,name:gearNames[slot][Math.floor(Math.random()*gearNames[slot].length)],stats:statsObj,power:Math.floor(power*100)}}
+function rarityChance(rarity,min=0){let available=Math.min(29,Math.floor((state.stage-1)*.85)+state.prestige*2),s=stats(),weights=[];for(let i=0;i<=available;i++){let w=i<min?0:Math.pow(.56,i)/(1+i*.1);w*=Math.max(.12,1+s.luck*.22);weights.push(w)}let total=weights.reduce((a,b)=>a+b,0);return total>0?(weights[rarity]||0)/total:0}
+let lootRevealQueue=[];function showLootReveal(kind,item,overallChance,minRarity=0){if(item.rarity<2)return false;lootRevealQueue.push({kind,item,overallChance,minRarity});if(!$('lootOverlay'))renderNextLootReveal();return true}
+function renderNextLootReveal(){if(!lootRevealQueue.length)return;let {kind,item,overallChance,minRarity}=lootRevealQueue.shift(),conditional=rarityChance(item.rarity,minRarity),color=rarityColors[item.rarity],icon=kind==='Relic'?rarityEmoji[item.rarity]:(item.slot==='armor'?'🛡️':'⚔️');let rarityPct=(conditional*100).toLocaleString(undefined,{maximumFractionDigits:4}),overallPct=(overallChance*conditional*100).toLocaleString(undefined,{maximumFractionDigits:4});let root=$('lootRevealRoot');root.innerHTML=`<div class="loot-overlay" id="lootOverlay"><div class="loot-card" style="--loot-color:${color}"><span class="loot-icon">${icon}</span><div class="small">✨ RARE LOOT DISCOVERED ✨</div><div class="loot-title">${rarityNames[item.rarity]} ${kind}</div><h2>${item.name||kind}</h2><p>${statText(item.stats)}</p><div class="loot-chance"><b>Rarity roll chance: ${rarityPct}%</b><div class="small">Chance of this rarity among eligible drops</div><b>Overall chance per enemy: ${overallPct}%</b><div class="small">Includes the drop chance and rarity roll</div></div><button class="btn greenbtn" id="lootClose">Claim ${kind}</button></div></div>`;const close=()=>{root.innerHTML='';renderNextLootReveal()};$('lootClose').onclick=close;$('lootOverlay').onclick=e=>{if(e.target.id==='lootOverlay')close()}}
+function makeGem(){let type=gemTypes[Math.floor(Math.random()*gemTypes.length)],tier=Math.min(10,1+Math.floor((state.stage-1)/4)+Math.floor(state.prestige/2)),scale=1+(tier-1)*.35;return{id:Date.now()+Math.random(),name:`${type.name} Gem`,icon:type.icon,tier,stats:Object.fromEntries(Object.entries(type.stats).map(([k,v])=>[k,+(+v*scale).toFixed(3)]))}}
+function gemDrop(source,chance){if(Math.random()>=chance)return false;let gem=makeGem();state.gems.unshift(gem);toast(`${source}: ${gem.icon} ${gem.name} (Tier ${gem.tier}) acquired!`);return true}
+function socketGem(armorId,gemId){let armor=state.gear.find(g=>g.id===armorId&&g.slot==='armor'),gem=state.gems.find(g=>g.id===gemId);if(!armor||!gem)return toast("Armor or gem not found.");armor.gemSockets=Array.isArray(armor.gemSockets)?armor.gemSockets:[];if(armor.gemSockets.length>=3)return toast("This armor already has 3 gems socketed.");armor.gemSockets.push(gem.id);state.socketGemCatalog[gem.id]=gem;state.gems=state.gems.filter(g=>g.id!==gem.id);render();toast(`${gem.name} socketed into ${armor.name}.`)}
+function unsocketGem(armorId,index){let armor=state.gear.find(g=>g.id===armorId&&g.slot==='armor');if(!armor||!armor.gemSockets||!armor.gemSockets[index])return;let gemId=armor.gemSockets.splice(index,1)[0];let gem=state.socketGemCatalog?.[gemId];if(gem)state.gems.unshift(gem);else toast("That gem cannot be recovered from this save.");render()}
+function equipGear(id){let item=state.gear.find(g=>g.id===id);if(!item)return;state.equippedGear[item.slot]=state.equippedGear[item.slot]===id?null:id;render();toast(`${item.name} ${state.equippedGear[item.slot]===id?"equipped":"unequipped"}.`)}
+function renderGear(){let slots=["weapon","armor"];slots.forEach(slot=>{let g=state.gear.find(x=>x.id===state.equippedGear[slot]);$(slot+"Slot").innerHTML=g?`<div class="itemicon">${slot==="weapon"?"⚔️":"🛡️"}</div><b style="color:${rarityColors[g.rarity]}">${g.name}</b><div class="small">${rarityNames[g.rarity]} · Power ${g.power}</div><div class="small">${statText(g.stats)}</div><button class="btn redbtn" style="margin-top:8px" onclick="equipGear(${g.id})">Unequip</button>`:`<div class="empty">No ${slot} equipped</div>`});$("gearInventory").innerHTML=state.gear.length?state.gear.slice(0,60).map(g=>`<div class="card" style="margin-top:8px"><div class="row"><div class="item"><div class="itemicon">${g.slot==="weapon"?"⚔️":"🛡️"}</div><div><b style="color:${rarityColors[g.rarity]}">${g.name}</b><div class="small">${g.slot.toUpperCase()} · ${rarityNames[g.rarity]} · Power ${g.power}</div><div class="small">${statText(g.stats)}</div></div></div><button class="btn ${state.equippedGear[g.slot]===g.id?"redbtn":"greenbtn"}" onclick="equipGear(${g.id})">${state.equippedGear[g.slot]===g.id?"Unequip":"Equip"}</button></div></div>`).join(""):`<div class="empty">Gear drops from enemies and bosses. Defeat monsters to find weapons and armor.</div>`;
+ let armorList=state.gear.filter(g=>g.slot==="armor");$("gemSocketPanel").innerHTML=armorList.length?armorList.map(a=>{a.gemSockets=Array.isArray(a.gemSockets)?a.gemSockets:[];let slots=Array.from({length:3},(_,i)=>{let id=a.gemSockets[i],gm=state.socketGemCatalog?.[id];return id?`<div class="upgrade-row"><span>${gm?`${gm.icon} ${gm.name} · Tier ${gm.tier} · ${statText(gm.stats)}`:"Gem equipped"}</span><button class="btn" onclick="unsocketGem(${a.id},${i})">Remove</button></div>`:`<div class="small">Socket ${i+1}: Empty</div>`}).join("");let choices=a.gemSockets.length<3&&state.gems.length?state.gems.map(g=>`<button class="btn greenbtn" style="margin:4px" onclick="socketGem(${a.id},${g.id})">Socket ${g.icon} ${g.name} T${g.tier}</button>`).join(""):a.gemSockets.length>=3?`<div class="small">All 3 sockets filled.</div>`:`<div class="small">No gems available. Earn gems from raids, mazes, or Stage 5+ enemies.</div>`;return `<div class="card" style="margin-top:8px"><b>${a.name} ${state.equippedGear.armor===a.id?"(Equipped)":""}</b>${slots}<div style="margin-top:8px">${choices}</div></div>`}).join(""):`<div class="empty">Collect armor to unlock gem sockets.</div>`;
+ $("gemInventory").innerHTML=state.gems.length?state.gems.map(g=>`<div class="upgrade-row"><div><b>${g.icon} ${g.name} · Tier ${g.tier}</b><div class="small">${statText(g.stats)}</div></div></div>`).join(""):`<div class="empty">Your gem pouch is empty.</div>`;
+}
+function renderTree(){let defs=[{id:"combat",name:"Combat branch",desc:"+12% damage per level",base:180,scale:1.9},{id:"fortune",name:"Fortune branch",desc:"+10% luck and +8% coins per level",base:220,scale:2},{id:"idle",name:"Idle branch",desc:"Boost offline income by 20% per level",base:250,scale:2.05}];$("upgradeTree").innerHTML=defs.map(d=>{let lv=state.tree[d.id],cost=Math.floor(d.base*Math.pow(d.scale,lv));return `<div class="tree-card"><b>${d.name} <span class="tag">Lv. ${lv}</span></b><p class="small">${d.desc}</p><button class="btn purplebtn" onclick="buyTree('${d.id}')" ${state.coins<cost?"disabled":""}>Upgrade · ${fmt(cost)} 🪙</button></div>`}).join("")}
+function buyTree(id){let defs={combat:{base:180,scale:1.9},fortune:{base:220,scale:2},idle:{base:250,scale:2.05}},d=defs[id],cost=Math.floor(d.base*Math.pow(d.scale,state.tree[id]));if(state.coins<cost)return toast("Not enough coins.");state.coins-=cost;state.tree[id]++;render();toast("Upgrade tree branch advanced!")}
+function setEnemy(){
+ let d=stageData(state.stage),boss=state.stageKills>=10;
+ state.bossReady=boss&&!state.bossDefeated;
+ let mult=boss?8:1;
+ state.enemyMax=Math.floor(85*d.health*mult*(1+state.prestige*.2));
+ state.enemyHp=state.enemyMax;
+ state.enemyName=boss?`${d.name} Guardian`:[`${d.name} Wolf`,`${d.name} Wraith`,`${d.name} Raider`,`${d.name} Golem`][Math.floor(Math.random()*4)];
+ $("enemyIcon").textContent=boss?"👹":["🐺","👻","🗡️","🪨"][Math.floor(Math.random()*4)];
+ $("enemyType").textContent=boss?"STAGE BOSS":"WANDERING ENEMY";
+ $("bossLabel").textContent=boss?"Boss battle · Defeat it to advance":"Boss appears at 10 kills";
+}
+function damageEnemy(amount){
+ state.enemyHp-=amount;
+ if(state.enemyHp<=0)killEnemy();
+ render();
+}
+function killEnemy(){
+ let boss=state.bossReady&&!state.bossDefeated,d=stageData(state.stage),s=stats();
+ if(boss){
+  state.bossDefeated=true;state.bosses++;state.coins+=Math.floor(d.coins*40*s.coin);state.tokens+=Math.max(3,Math.floor(state.stage/2));
+  let minRelic=Math.min(29,Math.floor((state.stage-1)*.8)),guaranteed=makeItem(minRelic);state.items.unshift(guaranteed);let bossMin=Math.min(29,Math.floor(state.stage*.55)),bossWeapon=makeGear("weapon",bossMin),bossArmor=makeGear("armor",bossMin);state.gear.unshift(bossWeapon);state.gear.unshift(bossArmor);
+  if(!showLootReveal("Relic",guaranteed,1,minRelic)){toast("Boss defeated! Bonus coins, tokens and a relic earned.")}showLootReveal("Armor",bossArmor,1,bossMin);
+  state.stageKills=10;
+ }else{
+  state.kills++;state.stageKills++;
+  let reward=Math.floor(d.coins*s.coin*(1+state.stage*.08));state.coins+=reward;
+  if(Math.random()<d.drop){let item=makeItem();state.items.unshift(item);if(!showLootReveal("Relic",item,d.drop))toast(`${rarityNames[item.rarity]} relic found! +${fmt(reward)} coins`)}if(state.stage>=5)gemDrop("Monster gem drop",.15);if(Math.random()<.07){let gear=makeGear(Math.random()<.5?"weapon":"armor");state.gear.unshift(gear);if(!showLootReveal(gear.slot==="armor"?"Armor":"Weapon",gear,.07))toast(`${rarityNames[gear.rarity]} ${gear.slot} drop: ${gear.name}!`)}
+  else if(state.stageKills%5===0)toast(`Enemy defeated · +${fmt(reward)} coins`);
+ }
+ checkQuests();setEnemy();render();
+}
+function attack(){
+ let s=stats(),now=Date.now();if(now-state.lastAttack<s.cd*1000)return;
+ state.lastAttack=now;$("enemyIcon").classList.remove("combat-pop");void $("enemyIcon").offsetWidth;$("enemyIcon").classList.add("combat-pop");let hit=s.dmg*(Math.random()<s.crit?s.critD:1);damageEnemy(Math.max(1,Math.floor(hit)));
+}
+function navigateStage(delta){
+ const target=state.stage+delta;if(target<1||target>state.unlockedStage)return;state.stage=target;state.stageKills=0;state.bossReady=false;state.bossDefeated=false;setEnemy();render();toast(`Viewing Stage ${target}: ${stageData(target).name}.`);
+}
+function advanceStage(){
+ if(!state.bossDefeated||state.stage>=maxStage())return;
+ state.stage++;state.unlockedStage=Math.max(state.unlockedStage,state.stage);state.stageKills=0;state.bossReady=false;state.bossDefeated=false;setEnemy();render();toast(`Entered ${stageData(state.stage).name}!`);
+}
+function upgradeCost(def,level){return Math.floor(def.base*Math.pow(def.scale,level))}
+function buyNormal(id){let d=normalDefs.find(x=>x.id===id),lv=state.normal[id],cost=upgradeCost(d,lv);if(state.coins<cost)return toast("Not enough coins.");state.coins-=cost;state.normal[id]++;render()}
+function buyToken(id){let d=tokenDefs.find(x=>x.id===id),lv=state.tokenUp[id],cost=upgradeCost(d,lv);if(d.max&&lv>=d.max)return toast("This upgrade is maxed.");if(state.tokens<cost)return toast("Not enough tokens.");state.tokens-=cost;state.tokenUp[id]++;render();toast(`${d.name} upgraded!`)}
+function buyPrestige(id){let d=prestigeDefs.find(x=>x.id===id),lv=state.prestigeUp[id],cost=(lv+1)*d.rate;if(lv>=d.max)return toast("Upgrade maxed.");if(state.prestigePoints<cost)return toast("Not enough prestige points.");state.prestigePoints-=cost;state.prestigeUp[id]++;render()}
+function doPrestige(){
+ if(state.prestige>=5||state.stage<maxStage()||!state.bossDefeated)return;
+ let gain=state.prestige+1;state.prestigePoints+=gain;state.prestige++;state.stage=1;state.unlockedStage=1;state.stageKills=0;state.bossReady=false;state.bossDefeated=false;state.coins=0;state.items=[];state.equipped=[];state.gear=[];state.equippedGear={weapon:null,armor:null};state.tree={combat:0,fortune:0,idle:0};state.normal={damage:0,luck:0,crit:0,critDmg:0,cooldown:0};setEnemy();save();render();toast(`Prestige ${state.prestige}! +${gain} prestige point${gain===1?"":"s"}. Five new stages unlocked.`);
+}
+function activateSkill(){
+ let now=Date.now(),info=characterInfo[state.character];if(now<state.skillReadyAt)return toast("Your character skill is still recharging.");
+ state.skillUntil=now+info.duration*1000;state.skillReadyAt=now+60000;toast(`${state.character}: ${info.skill} activated!`);render();
+}
+function equipItem(id){let item=state.items.find(x=>x.id===id);if(!item)return;if(state.equipped.includes(id))state.equipped=state.equipped.filter(x=>x!==id);else{if(state.equipped.length>=5)return toast("You can equip up to 5 relics.");state.equipped.push(id)}render()}
+function fuseItems(rarity,stars){
+ let matches=state.items.filter(x=>x.rarity===rarity&&x.stars===stars);if(matches.length<3)return toast("Need 3 matching relics.");
+ let remove=matches.slice(0,3);remove.forEach(x=>{state.items=state.items.filter(y=>y.id!==x.id);state.equipped=state.equipped.filter(y=>y!==x.id)});
+ let result={...makeItem(rarity),rarity,stars:stars+1};state.items.unshift(result);toast("Fusion successful! Relic gained one star.");render();
+}
+const mazeNames=["Mossy Halls","Crystal Labyrinth","Ashen Corridors","Sunken Catacombs","Void Nexus"];
+function mazeRng(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function buildMaze(mapIndex){const W=15,H=15,rng=mazeRng(9317+mapIndex*7919),grid=Array.from({length:H},()=>Array(W).fill(1));let stack=[[1,1]];grid[1][1]=0;while(stack.length){let [x,y]=stack[stack.length-1],dirs=[[0,-2],[2,0],[0,2],[-2,0]].sort(()=>rng()-.5),found=false;for(let [dx,dy] of dirs){let nx=x+dx,ny=y+dy;if(nx>0&&ny>0&&nx<W-1&&ny<H-1&&grid[ny][nx]===1){grid[y+dy/2][x+dx/2]=0;grid[ny][nx]=0;stack.push([nx,ny]);found=true;break}}if(!found)stack.pop()}grid[13][13]=0;grid[13][12]=0;return grid}
+function enterMaze(){if(Date.now()<state.mazeReadyAt)return toast("The maze is still on cooldown.");state.mazeReadyAt=Date.now()+600000;state.maze={map:0,maps:[],pos:{x:1,y:1},deadline:Date.now()+180000,started:Date.now()};state.maze.maps=mazeNames.map((_,i)=>buildMaze(i));$("mazeChallenge").classList.remove("hidden");$("mazeStatus").textContent="In progress";renderMaze();render();toast("Maze started! Navigate with WASD or arrow keys.")}
+function renderMaze(){if(!state.maze)return;let m=state.maze,g=m.maps[m.map],out="";for(let y=0;y<15;y++)for(let x=0;x<15;x++){let cl=g[y][x]===1?"wall":"floor",icon=g[y][x]===1?"":"·";if(x===1&&y===1){cl="start";icon="🟩"}if(x===13&&y===13){cl="exit";icon="🟨"}if(x===m.pos.x&&y===m.pos.y){cl="player";icon="🧍"}out+=`<div class="maze-cell ${cl}" data-x="${x}" data-y="${y}">${icon}</div>`}$("mazeGrid").innerHTML=out;$("mazeMapName").textContent=`Labyrinth ${m.map+1}: ${mazeNames[m.map]}`;$("mazeMapCount").textContent=`Map ${m.map+1} / 5`;$("mazeProgress").textContent=`${m.map}/5 labyrinths cleared · Reach the golden exit`;$("mazeClock").textContent=`Time remaining: ${Math.max(0,Math.ceil((m.deadline-Date.now())/1000))}s`}
+function moveMaze(dx,dy){let m=state.maze;if(!m)return;if(Date.now()>m.deadline){failMaze();return}let nx=m.pos.x+dx,ny=m.pos.y+dy;if(nx<0||ny<0||nx>=15||ny>=15||m.maps[m.map][ny][nx]===1)return;m.pos={x:nx,y:ny};if(nx===13&&ny===13){if(m.map<4){m.map++;m.pos={x:1,y:1};toast(`Labyrinth ${m.map} cleared! Next map: ${mazeNames[m.map]}`)}else{state.maze=null;$("mazeChallenge").classList.add("hidden");$("mazeStatus").textContent="All five cleared!";state.coins+=Math.floor(stageData(state.stage).coins*500);state.tokens+=25;let mazeRelic=makeItem(2),mazeWeapon=makeGear("weapon",Math.min(29,state.stage+2));state.items.unshift(mazeRelic);state.gear.unshift(mazeWeapon);showLootReveal("Relic",mazeRelic,1,2);showLootReveal("Weapon",mazeWeapon,1,Math.min(29,state.stage+2));gemDrop("Maze reward",.75);toast("Five-maze challenge cleared! Coins, 25 tokens, Rare+ relic, weapon, and possible gem earned.");checkQuests();render();return}}renderMaze();render()}
+function failMaze(){state.maze=null;$("mazeChallenge").classList.add("hidden");$("mazeStatus").textContent="Failed";toast("Maze failed — time ran out.");render()}
+function startRaid(){if(Date.now()<state.raidReadyAt)return toast("Raid portal recharging.");state.raidReadyAt=Date.now()+60000;state.raid={phase:1,hp:Math.floor(500*stageData(state.stage).health*(1+state.prestige*.4)),max:Math.floor(500*stageData(state.stage).health*(1+state.prestige*.4))};$("raidFight").classList.remove("hidden");$("raidStatus").textContent="Dragon engaged";render()}
+function raidHit(){if(!state.raid)return;let s=stats(),hit=Math.floor(s.dmg*(Math.random()<s.crit?s.critD:1)*3);state.raid.hp-=hit;if(state.raid.hp<=0){if(state.raid.phase<3){state.raid.phase++;state.raid.max*=1.35;state.raid.hp=state.raid.max;toast("Dragon phase cleared!");}else{state.raid=null;state.raids++;state.coins+=Math.floor(stageData(state.stage).coins*250*s.coin);state.tokens+=25;let raidMin=Math.min(29,Math.floor(state.stage*.7)+3),raidRelic=makeItem(raidMin);state.items.unshift(raidRelic);$("raidFight").classList.add("hidden");$("raidStatus").textContent="Raid cleared";showLootReveal("Relic",raidRelic,1,raidMin);gemDrop("Raid reward",.25);toast("Raid cleared! +25 tokens, a powerful relic, and possible gem earned.");checkQuests()}}render()}
+const questDefs=[
+ {id:"kills100",name:"Monster Hunter",desc:"Defeat 100 enemies",goal:100,check:()=>state.kills,reward:50,coins:500},
+ {id:"boss5",name:"Boss Breaker",desc:"Defeat 5 stage bosses",goal:5,check:()=>state.bosses,reward:50,coins:800},
+ {id:"relic10",name:"Relic Seeker",desc:"Find 10 relics",goal:10,check:()=>state.items.length,reward:40,coins:600},
+ {id:"raid1",name:"Rift Challenger",desc:"Clear 1 raid",goal:1,check:()=>state.raids,reward:40,coins:1000},
+ {id:"prestige1",name:"Beyond the Void",desc:"Reach Prestige 1",goal:1,check:()=>state.prestige,reward:75,coins:0}
+];
+function checkQuests(){questDefs.forEach(q=>{if(!state.quests[q.id]&&q.check()>=q.goal){state.quests[q.id]=true;state.tokens+=q.reward;state.coins+=q.coins;toast(`Quest complete: ${q.name}! +${q.reward} tokens.`)}})}
+function render(){
+ let s=stats(),d=stageData(state.stage);$("coins").textContent=fmt(state.coins);$("tokensTop").textContent=fmt(state.tokens);$("prestigeTop").textContent=`${state.prestige} / 5`;$("stageTop").textContent=state.stage;
+ $("stageName").textContent=d.name;$("stageSub").textContent=`${d.realm} · Stage ${state.stage} · ${state.stage<=10?"Original frontier":`Prestige frontier ${Math.ceil((state.stage-10)/5)}`}`;$("stageCap").textContent=`Stage cap: ${maxStage()}`;
+ $("enemyName").textContent=state.enemyName;$("enemyHpText").textContent=`${fmt(Math.max(0,state.enemyHp))} / ${fmt(state.enemyMax)} HP`;$("enemyHpBar").style.width=`${Math.max(0,state.enemyHp)/state.enemyMax*100}%`;$("killCount").textContent=`Kills this stage: ${Math.min(10,state.stageKills)} / 10`;$("attackBtn").textContent=`⚔ Attack (${s.cd.toFixed(2)}s)`;$("damageStat").textContent=fmt(s.dmg);$("critStat").textContent=(s.crit*100).toFixed(1)+"%";$("coinStat").textContent=fmt(d.coins*s.coin*(1+state.stage*.08));
+ $("stageNavLabel").textContent=`Stage ${state.stage} / ${state.unlockedStage}`;$("stagePrevBtn").disabled=state.stage<=1;$("stageNextBtn").disabled=state.stage>=state.unlockedStage;$("advanceBtn").disabled=!state.bossDefeated||state.stage>=maxStage();$("advanceBtn").textContent=state.stage>=maxStage()?"Final stage reached":"Unlock next stage";$("advanceHint").textContent=state.bossDefeated?(state.stage>=maxStage()?"You reached the current prestige cap. Prestige to unlock more stages.":"Boss defeated — advance when ready."):"Defeat 10 enemies, then defeat the boss.";
+ $("prestigeCount").textContent=`${state.prestige} / 5`;$("ppCount").textContent=state.prestigePoints;$("prestigePointsInline").textContent=fmt(state.prestigePoints);$("tokenBalanceInline").textContent=fmt(state.tokens);$("prestigeBar").style.width=`${state.prestige/5*100}%`;$("prestigeRequirement").textContent=state.prestige>=5?"You have reached the maximum prestige.":state.stage>=maxStage()&&state.bossDefeated?"The final boss is defeated. You can prestige now.":`Reach stage ${maxStage()} and defeat its boss. Current: Stage ${state.stage}.`;$("prestigeBtn").disabled=!(state.stage>=maxStage()&&state.bossDefeated)||state.prestige>=5;$("prestigeBtn").textContent=state.prestige>=5?"Maximum prestige reached":`Ascend to Prestige ${["I","II","III","IV","V"][state.prestige]}`;
+ $("killsTotal").textContent=fmt(state.kills);$("bossTotal").textContent=fmt(state.bosses);$("relicTotal").textContent=fmt(state.items.length);$("raidTotal").textContent=fmt(state.raids);$("tokenBalance").textContent=fmt(state.tokens);
+ $("equippedList").innerHTML=state.items.filter(x=>state.equipped.includes(x.id)).map(x=>`<div style="margin:7px 0"><b style="color:${rarityColors[x.rarity]}">${rarityNames[x.rarity]}</b><div class="small">${statText(x.stats)}</div></div>`).join("")||"No relics equipped yet.";
+ $("permanentSummary").innerHTML=`Damage ×${(1+state.prestigeUp.damage*.15)*(1+state.tokenUp.damage*.1).toFixed(2)}<br>Luck ×${(1+state.prestigeUp.luck*.1)*(1+state.tokenUp.luck*.05).toFixed(2)}<br>Token auto-clicker: Lv. ${state.tokenUp.autoclick}`;
+ renderSkills();renderInventory();renderGear();renderNormal();renderTree();renderPrestige();renderTokens();renderQuests();renderTimers();
+}
+function renderSkills(){
+ let info=characterInfo[state.character],now=Date.now(),active=now<state.skillUntil,ready=now>=state.skillReadyAt;
+ $("characterSelect").value=state.character;$("skillName").textContent=`${state.character} · ${info.skill}`;$("skillDesc").textContent=info.desc;$("skillBtn").disabled=!ready;$("skillBtn").textContent=ready?"Activate skill":active?"Skill active":"Recharging";
+ let rem=active?state.skillUntil-now:state.skillReadyAt-now;$("skillTimer").textContent=active?`${Math.ceil(rem/1000)}s active`:ready?"Ready":`${Math.ceil(rem/1000)}s cooldown`;$("skillBar").style.width=active?`${(rem/(info.duration*1000))*100}%`:ready?"100%":`${(1-rem/60000)*100}%`;
+}
+function renderInventory(){
+ $("itemCount").textContent=`${state.items.length} items · ${state.equipped.length}/5 equipped`;
+ if(!state.items.length){$("inventoryList").innerHTML='<div class="empty">No relics yet. Defeat enemies to find your first relic.</div>';return}
+ $("inventoryList").innerHTML=state.items.slice(0,80).map(x=>`<div class="card" style="margin-top:9px"><div class="row"><div class="item"><div class="itemicon">${rarityEmoji[x.rarity]}</div><div><b class="rarity" style="color:${rarityColors[x.rarity]}">${rarityNames[x.rarity]} Relic ${"★".repeat(x.stars)}</b><div class="small">${statText(x.stats)}</div></div></div><button class="btn ${state.equipped.includes(x.id)?"redbtn":"greenbtn"}" onclick="equipItem(${x.id})">${state.equipped.includes(x.id)?"Unequip":"Equip"}</button></div></div>`).join("");
+ let groups={};state.items.forEach(x=>groups[`${x.rarity}-${x.stars}`]=(groups[`${x.rarity}-${x.stars}`]||0)+1);
+ let fusion=Object.entries(groups).filter(([k,v])=>v>=3).map(([k])=>{let [r,st]=k.split("-");return `<button class="btn" onclick="fuseItems(${r},${st})">Fuse 3 × ${rarityNames[r]} ${"★".repeat(+st)} → +1 star</button>`}).join("");
+ if(fusion)$("inventoryList").insertAdjacentHTML("beforeend",`<div class="card" style="margin-top:12px"><h3>Relic Fusion</h3><p class="small">Combine 3 matching relics (same rarity and star level), up to 3 stars.</p>${fusion}</div>`);
+}
+function renderNormal(){$("normalUpgrades").innerHTML=normalDefs.map(d=>{let lv=state.normal[d.id],cost=upgradeCost(d,lv);return `<div class="upgrade-row"><div><b>${d.name} <span class="tag">Lv. ${lv}</span></b><div class="desc">${d.desc}</div></div><button class="btn" onclick="buyNormal('${d.id}')" ${state.coins<cost?"disabled":""}>${fmt(cost)} 🪙</button></div>`}).join("")}
+function renderPrestige(){
+ const host=$("prestigeUpgrades"); if(!host)return;
+ host.innerHTML=prestigeDefs.map(d=>{
+  const lv=Math.max(0,Number(state.prestigeUp?.[d.id])||0),cost=(lv+1)*d.rate,maxed=lv>=d.max,canBuy=!maxed&&state.prestigePoints>=cost;
+  return `<div class="upgrade-row" style="display:flex!important;visibility:visible;min-height:74px;background:#0d1727;padding:14px;border:1px solid #344866;border-radius:12px;margin:8px 0">
+   <div style="flex:1;min-width:0"><b>${d.name} <span class="tag">Lv. ${lv}/${d.max}</span></b><div class="desc">${d.desc}</div><div class="small">Cost: ${cost} Prestige Points · ${canBuy?"Affordable":maxed?"Max level":`Need ${cost-state.prestigePoints} more`}</div></div>
+   <button class="btn purplebtn" type="button" onclick="buyPrestige('${d.id}')" ${canBuy?"":"disabled"}>${maxed?"MAX":`Buy · ${cost} PP`}</button></div>`;
+ }).join("");
+ if(!host.innerHTML.trim())host.innerHTML='<div class="empty">Prestige upgrades are loading. Please reopen this tab.</div>';
+}
+function renderTokens(){
+ const host=$("tokenUpgrades"); if(!host)return;
+ host.innerHTML=tokenDefs.map(d=>{
+  const lv=Math.max(0,Number(state.tokenUp?.[d.id])||0),cost=upgradeCost(d,lv),maxed=!!d.max&&lv>=d.max,canBuy=!maxed&&state.tokens>=cost;
+  return `<div class="upgrade-row" style="display:flex!important;visibility:visible;min-height:74px;background:#0d1727;padding:14px;border:1px solid #344866;border-radius:12px;margin:8px 0">
+   <div style="flex:1;min-width:0"><b>${d.name} <span class="tag">Lv. ${lv}${d.max?"/"+d.max:""}</span></b><div class="desc">${d.desc}</div><div class="small">Cost: ${fmt(cost)} Tokens · ${canBuy?"Affordable":maxed?"Max level":`Need ${fmt(cost-state.tokens)} more`}</div></div>
+   <button class="btn goldbtn" type="button" onclick="buyToken('${d.id}')" ${canBuy?"":"disabled"}>${maxed?"MAX":`Buy · ${fmt(cost)} tokens`}</button></div>`;
+ }).join("");
+ if(!host.innerHTML.trim())host.innerHTML='<div class="empty">Token upgrades are loading. Please reopen this tab.</div>';
+}
+function renderQuests(){$("questList").innerHTML=questDefs.map(q=>{let v=Math.min(q.goal,q.check()),done=!!state.quests[q.id];return `<div class="card" style="margin-top:10px"><div class="row"><b>${q.name}</b><span class="tag">${done?"Completed":`${v}/${q.goal}`}</span></div><p>${q.desc}</p><div class="bar"><i style="width:${v/q.goal*100}%"></i></div><div class="small">Reward: ${q.reward} tokens + ${fmt(q.coins)} coins</div></div>`}).join("")}
+function renderTimers(){
+ let now=Date.now(),maze=Math.max(0,state.mazeReadyAt-now),raid=Math.max(0,state.raidReadyAt-now);
+ $("mazeTimer").textContent=maze?`${Math.ceil(maze/60000)}m ${Math.ceil(maze%60000/1000)}s`:"Ready";$("mazeBtn").disabled=maze>0||!!state.maze;$("mazeBtn").textContent=state.maze?"Maze in progress":maze?"Maze recharging":"Enter maze";if(state.maze){$("mazeClock").textContent=`Time remaining: ${Math.max(0,Math.ceil((state.maze.deadline-now)/1000))}s`;$("mazeMapCount").textContent=`Map ${state.maze.map+1} / 5`;$("mazeProgress").textContent=`${state.maze.map}/5 labyrinths cleared · Reach the golden exit`; }
+ $("raidTimer").textContent=raid?`${Math.ceil(raid/1000)}s`:"Ready";$("raidBtn").disabled=raid>0||!!state.raid;$("raidBtn").textContent=state.raid?"Raid in progress":raid?"Portal recharging":"Start raid";
+ if(state.raid){$("raidPhase").textContent=`Phase ${state.raid.phase} / 3`;$("raidHpText").textContent=`${fmt(state.raid.hp)} / ${fmt(state.raid.max)} HP`;$("raidHpBar").style.width=`${Math.max(0,state.raid.hp)/state.raid.max*100}%`}
+ if(state.maze&&now>state.maze.deadline){state.maze=null;$("mazeChallenge").classList.add("hidden");$("mazeStatus").textContent="Failed"}
+}
+function switchTab(tab){
+ const sections=Array.from(document.querySelectorAll("#view .section"));
+ sections.forEach(section=>{
+  section.classList.remove("active");
+  section.style.setProperty("display","none","important");
+  section.setAttribute("aria-hidden","true");
+ });
+ const target=$(tab);
+ if(!target || !target.classList.contains("section")){
+  console.warn("Voidbound tab target missing:",tab);
+  return;
+ }
+ target.classList.add("active");
+ target.style.setProperty("display","block","important");
+ target.setAttribute("aria-hidden","false");
+ document.querySelectorAll(".navbtn").forEach(button=>{
+  button.classList.toggle("active",button.dataset.tab===tab);
+  button.setAttribute("aria-current",button.dataset.tab===tab?"page":"false");
+ });
+ if(tab==="prestige")renderPrestige();
+ if(tab==="tokens")renderTokens();
+}
+document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+$("attackBtn").onclick=attack;$("stagePrevBtn").onclick=()=>navigateStage(-1);$("stageNextBtn").onclick=()=>navigateStage(1);$("advanceBtn").onclick=advanceStage;$("prestigeBtn").onclick=doPrestige;$("skillBtn").onclick=activateSkill;$("characterSelect").onchange=e=>{state.character=e.target.value;renderSkills()};
+$("mazeBtn").onclick=enterMaze;$("mazeGrid").tabIndex=0;$("mazeGrid").onclick=()=>$("mazeGrid").focus();document.addEventListener("keydown",e=>{if(!state.maze)return;let key=e.key.toLowerCase(),moves={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};if(moves[key]){e.preventDefault();moveMaze(...moves[key])}});$("raidBtn").onclick=startRaid;$("raidHit").onclick=raidHit;$("saveBtn").onclick=save;$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="voidbound-backup.json";a.click();URL.revokeObjectURL(url);toast("Save backup exported.")};$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{try{let data=JSON.parse(reader.result);if(!data||typeof data.stage!=="number")throw Error("Invalid save");localStorage.setItem("voidbound_save_v3",JSON.stringify(data));toast("Backup imported. Reloading...");setTimeout(()=>location.reload(),700)}catch(err){toast("That file isn't a valid Voidbound save.")}};reader.readAsText(f)};
+$("resetBtn").onclick=()=>{if(confirm("Delete all Voidbound progress in this browser?")){localStorage.removeItem("voidbound_original_v2");localStorage.removeItem("voidbound_save_v3");location.reload()}};
+$("characterSelect").innerHTML=Object.keys(characterInfo).map(n=>`<option>${n}</option>`).join("");
+function tick(){
+ let now=Date.now(),elapsed=now-lastTick;lastTick=now;
+ let ac=state.tokenUp.autoclick;if(ac>0&&now-state.lastAttack>=Math.max(180,1000/ac)){state.lastAttack=now;let s=stats();damageEnemy(Math.max(1,Math.floor(s.dmg*(Math.random()<s.crit?s.critD:1))))}
+ if(state.maze&&now>state.maze.deadline){failMaze()}
+ renderSkills();renderTimers();
+}
+load();setEnemy();render();if(state.maze){$("mazeChallenge").classList.remove("hidden");renderMaze()}setInterval(tick,250);setInterval(()=>{state.lastSave=Date.now();try{localStorage.setItem("voidbound_save_v3",JSON.stringify(state));localStorage.setItem("voidbound_original_v2",JSON.stringify(state))}catch(e){}},15000);
+</script></body></html>
